@@ -32,11 +32,12 @@ Add these to the address with `?dev`: `night=1` for night, `season=0` to `3` for
 | `src/game.js` | Rules only, no graphics. Safe to simulate |
 | `src/world.js` `actors.js` `materials.js` `post.js` | Tank, characters, water/caustics shaders, bloom and depth of field |
 | `src/main.js` | Camera, touch input, cinematics, main loop |
-| `src/audio.js` | Synthesised score and sound effects |
+| `src/songs.js` `audio.js` | The eight tunes, and the instruments and effects that play them |
+| `src/ui.js` `style.css` `sketches.js` | Interface, and Belle's pencil drawings |
 | `art/*.py` | Blender models and the path-traced room |
 
 ## Change the art
-    .tools/blender/bin/python art/characters.py   # or buildings.py, treasures.py
+    .tools/blender/bin/python art/characters.py   # or buildings.py, extras.py, treasures.py
     node art/pack.mjs                             # compress into public/models
     .tools/blender/bin/python art/room.py day     # or night
 
@@ -44,6 +45,9 @@ Add these to the address with `?dev`: `night=1` for night, `season=0` to `3` for
     node test/economy.mjs    # simulates the whole game and prints pacing
     node test/play.mjs       # plays the opening with real input (dev server must be running)
     node test/life.mjs       # neighbours, sleep, paint, journal, photo mode
+    node test/new.mjs        # tricks, favours, letters, moving the tree, the orange, landmark scenes
+    node test/visits.mjs carousel bath_house bakery library   # neighbours using each place
+    node test/music.mjs      # every tune stays in harmony, and they vary
     node test/feed.mjs       # Puffy always reaches his food
     node test/sound.mjs      # iPhone sound rules
     node test/perf.mjs       # frame cost at iPhone resolution

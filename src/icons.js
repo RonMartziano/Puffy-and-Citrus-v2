@@ -9,6 +9,7 @@ export const I={
  note:s('<path d="M12 24V7l13-3v17" stroke="#8a5be0" stroke-width="3.200"/><ellipse cx="8.800" cy="24" rx="4.200" ry="3.300" fill="#8a5be0"/><ellipse cx="21.800" cy="21" rx="4.200" ry="3.300" fill="#8a5be0"/>'),
  photo:s('<path d="M4 12a3 3 0 0 1 3-3h3.500l2-3.500h7l2 3.500H25a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="currentColor"/><circle cx="16" cy="17" r="5.200" fill="#d9f5e9"/><circle cx="16" cy="17" r="2.600" fill="#0f5563"/>'),
  mail:s('<rect x="3" y="7" width="26" height="18" rx="3" fill="#fff6e6"/><path d="m4 9 12 9 12-9" stroke="#0f5563" stroke-width="2.200"/><circle cx="16" cy="18.500" r="3.400" fill="#ff7a14"/>'),
+ x:s('<path d="M8 8l16 16M24 8 8 24" stroke="currentColor" stroke-width="4.200"/>'),
  on:s('<path d="M5 12v8h5l7 6V6l-7 6z" fill="currentColor"/><path d="M21.500 12c1.800 2.400 1.800 5.600 0 8M25 8.500c4 4.500 4 10.500 0 15" stroke="currentColor" stroke-width="2.600"/>'),
  off:s('<path d="M5 12v8h5l7 6V6l-7 6z" fill="currentColor"/><path d="m22 13 6 6m0-6-6 6" stroke="currentColor" stroke-width="2.800"/>'),
  sponge:`<svg viewBox="0 0 84 58"><rect x="3" y="10" width="78" height="44" rx="14" fill="#ffcb3d"/><path d="M3 24q0-14 14-14h50q14 0 14 14v3H3z" fill="#2f9a68"/><g fill="#d69a0c"><circle cx="20" cy="38" r="4"/><circle cx="38" cy="44" r="3"/><circle cx="52" cy="36" r="5"/><circle cx="67" cy="43" r="3"/></g></svg>`};
