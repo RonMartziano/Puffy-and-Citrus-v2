@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Puffy &amp; Citrus</title><meta name="claude:search" content="A cosy 3D aquarium game, part virtual pet and part city builder. Feed, cuddle and clean up after Puffy the goldfish, build an underwater town from teapots, teacups and pocket watches, grow the tank, and tend a tree until Citrus the orange hatches.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Puffy"><meta name="theme-color" content="#3a1c0c">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-180.png">
+<link rel="stylesheet" href="/src/style.css"></head><body>
+<canvas id="c" aria-label="Aquarium"></canvas>
+<div id="labels"></div>
+<div id="hud" hidden>
+  <header><button id="me" aria-label="Puffy and the journal"><canvas id="mep" width="160" height="160"></canvas><b id="lvl">1</b></button><div id="purse"><i class="pearl"></i><span id="pearls">0</span></div><button id="snd" class="rnd" aria-label="Sound"></button></header>
+  <button id="goal"><span id="gt"></span><em id="gp"></em></button>
+  <nav id="dock"></nav>
+</div>
+<section id="sheet" aria-label="Catalogue"><div class="tabs" role="tablist"></div><div class="row"></div></section>
+<div id="pop" hidden></div><div id="hint" hidden></div><div id="zoomed" hidden><button id="back" class="btn y">Zoom out</button><button id="snap" class="btn y" aria-label="Take a photo"></button></div><div id="shoot" hidden><button class="btn k" data-a="x">Close</button><button id="shut" aria-label="Take the photo"></button><button class="btn k" data-a="c">Say cheese</button></div><div id="letter" hidden></div><div id="print" hidden></div><div id="placer" hidden></div><div id="toasts" aria-live="polite"></div>
+<div id="bars"><i></i><i></i></div><p id="cap" aria-live="polite"></p><div id="card"><h2></h2><p></p></div><button id="skip" hidden>Skip</button>
+<div id="boot"><h1>Puffy <span>&amp;</span> Citrus</h1><div id="load"><i></i></div><button id="dive" hidden>Dive in</button></div>
+<script type="module" src="/src/main.js"></script></body></html>

@@ -1,0 +1,9 @@
+node_modules
+dist
+.tools
+.DS_Store
+art/preview
+art/raw
+__pycache__
+*.log
+.env*
