@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export const U = {
   uTime:{value:0}, uNight:{value:0}, uSun:{value:new THREE.Vector3(-.5,.82,.28).normalize()}, uSunCol:{value:new THREE.Color(1,.8,.55)},
   uMin:{value:new THREE.Vector3(-3,0,-3)}, uMax:{value:new THREE.Vector3(3,5,3)},
-  uShallow:{value:new THREE.Color('#6fd6cf')}, uDeep:{value:new THREE.Color('#0f6f86')}, uDensity:{value:.05}, uMurk:{value:0}, uCaustic:{value:1}, uBeam:{value:0}, uDusk:{value:0}, uSeason:{value:0}, uSandA:{value:new THREE.Color('#d9b68e')}, uSandB:{value:new THREE.Color('#eed5b1')}, uBeamPos:{value:new THREE.Vector3()}, uLamps:{value:Array.from({length:12},()=>new THREE.Vector4())},
+  uShallow:{value:new THREE.Color('#6fd6cf')}, uDeep:{value:new THREE.Color('#0f6f86')}, uDensity:{value:.05}, uMurk:{value:0}, uCaustic:{value:1}, uBeam:{value:0}, uDusk:{value:0}, uSeason:{value:0}, uWin:{value:1}, uSandA:{value:new THREE.Color('#d9b68e')}, uSandB:{value:new THREE.Color('#eed5b1')}, uBeamPos:{value:new THREE.Vector3()}, uLamps:{value:Array.from({length:12},()=>new THREE.Vector4())},
 };
 export const NOISE = /*glsl*/`
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -97,10 +97,10 @@ export function surface(kind='toy',o={}){
 }
 const V=/*glsl*/`varying vec3 vW,vN; varying vec2 vUv_; void main(){vUv_=uv; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w;}`;
 export function raw(frag,o={}){ return new THREE.ShaderMaterial({uniforms:{...U,...(o.uniforms||{})},vertexShader:o.vertex||V,fragmentShader:'varying vec3 vW,vN; varying vec2 vUv_;'+WATER+(o.head||'')+frag,transparent:o.transparent??true,depthWrite:o.depthWrite??false,side:o.side??THREE.FrontSide,blending:o.blending??THREE.NormalBlending,premultipliedAlpha:!!o.pre}); }
-export const ROOM=/*glsl*/`uniform sampler2D tDay,tNight; uniform float uDusk,uSeason; vec3 room(vec3 d){ vec2 uv=vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5); vec3 a=textureGrad(tDay,uv,vec2(0.),vec2(0.)).rgb,b=textureGrad(tNight,uv,vec2(0.),vec2(0.)).rgb;
+export const ROOM=/*glsl*/`uniform sampler2D tDay,tNight; uniform float uDusk,uSeason,uWin; vec3 room(vec3 d){ vec2 uv=vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5); vec3 a=textureGrad(tDay,uv,vec2(0.),vec2(0.)).rgb,b=textureGrad(tNight,uv,vec2(0.),vec2(0.)).rgb;
   a=mix(vec3(dot(a,vec3(.3,.6,.1))),a,.80)*vec3(1.,1.02,1.08); b=mix(vec3(dot(b,vec3(.3,.6,.1))),b,.78)*vec3(.92,.96,1.15); vec3 c=mix(a*1.05,b*.82,uNight)*mix(vec3(1.),vec3(1.22,.86,.80),uDusk);
   // the weather outside: 0 snow, 1 blossom, 2 fireflies, 3 leaves
   float wu=step(.150,uv.x)*step(uv.x,.258)+step(uv.x,.073)+step(.945,uv.x),wv=smoothstep(.465,.475,uv.y)*smoothstep(.66,.65,uv.y); float mk=wu*wv*mix(smoothstep(.35,.6,a.g),smoothstep(.02,.10,b.b-b.r),uNight);
-  if(mk>.01){ float f=0.,g=0.; for(int i=0;i<3;i++){ float k=float(i); vec2 q=uv*vec2(2.,1.)*(84.+k*34.); q.y+=uTime*(uSeason<.5?2.2:1.5)*(1.+k*.35); q.x+=sin(uTime*.6+k*2.+q.y*.5)*(uSeason<.5?.35:.9)+k*7.3; vec2 ce=floor(q); float r=h21(ce+k*17.); vec2 p=fract(q)-.5-(vec2(r,fract(r*7.7))-.5)*.55; f+=smoothstep(.24,.08,length(p))*step(.66,r); vec2 q2=uv*vec2(2.,1.)*(30.+k*12.)+vec2(sin(uTime*.23+k),cos(uTime*.19+k))*.6; float r2=h21(floor(q2)+k*5.); g+=smoothstep(.24,.0,length(fract(q2)-.5))*step(.80,r2)*max(0.,sin(uTime*1.3+r2*40.)); } f=min(f,1.);
+  mk*=uWin; if(mk>.01){ float f=0.,g=0.; for(int i=0;i<3;i++){ float k=float(i); vec2 q=uv*vec2(2.,1.)*(84.+k*34.); q.y+=uTime*(uSeason<.5?2.2:1.5)*(1.+k*.35); q.x+=sin(uTime*.6+k*2.+q.y*.5)*(uSeason<.5?.35:.9)+k*7.3; vec2 ce=floor(q); float r=h21(ce+k*17.); vec2 p=fract(q)-.5-(vec2(r,fract(r*7.7))-.5)*.55; f+=smoothstep(.24,.08,length(p))*step(.66,r); vec2 q2=uv*vec2(2.,1.)*(30.+k*12.)+vec2(sin(uTime*.23+k),cos(uTime*.19+k))*.6; float r2=h21(floor(q2)+k*5.); g+=smoothstep(.24,.0,length(fract(q2)-.5))*step(.80,r2)*max(0.,sin(uTime*1.3+r2*40.)); } f=min(f,1.);
     if(uSeason<.5){ c=mix(c,c*vec3(.60,.72,.88),mk*(1.-uNight)); c+=vec3(.55,.60,.68)*f*mk; } else if(uSeason<1.5) c=mix(c,vec3(1.,.50,.66)*mix(1.,.45,uNight),f*mk*.85); else if(uSeason<2.5) c+=vec3(1.1,.85,.25)*g*mk*uNight; else c=mix(c,vec3(.90,.34,.07)*mix(1.,.45,uNight),f*mk*.85); }
   float l=dot(c,vec3(.33)); return c*(1.+3.2*smoothstep(.62,1.,l)); }`;

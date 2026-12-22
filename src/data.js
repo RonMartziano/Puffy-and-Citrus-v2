@@ -1,10 +1,14 @@
 // Balance + content. Pure data so it can be simulated headlessly (see test/economy.mjs).
+import garden from './campaign/garden.js'; import shore from './campaign/shore.js'; import {PLACE,STORIES,STORY_SKINS,GUESTS,CURIOS,STALL_SKINS,STALL_HATS,BOATS,EXTRA} from './campaign/kitchen.js';
+// Chapters in order. To add one, write a pack like campaign/shore.js and list it here.
+export const PACKS=[garden,shore]; export {STORIES,GUESTS,BOATS,CURIOS,STALL_SKINS,STALL_HATS};
+export const PLACES={table:PLACE};
 export const TIERS=[null,
- {name:'The Jar',round:true,hx:2,hz:2,gx:3.35,gz:3.35,h:5.0,cost:0,fish:0},
- {name:'The Little Tank',hx:4,hz:3,gx:4.6,gz:3.6,h:5.6,cost:160,fish:2},
- {name:'The Reef Village',hx:6,hz:4,gx:6.7,gz:4.7,h:7.0,cost:800,fish:5},
- {name:'The Sunken Town',hx:8,hz:5,gx:8.8,gz:5.8,h:8.4,cost:3200,fish:10,citrus:true},
- {name:'Puffopolis',hx:11,hz:7,gx:12,gz:8,h:10,cost:11000,fish:18}];
+ {name:'The Jar',round:true,hx:2,hz:2,gx:3.35,gz:3.35,h:5.0,cost:0,fish:0,treasure:24,wish:20,moment:15,size:1.25},
+ {name:'The Little Tank',hx:4,hz:3,gx:4.6,gz:3.6,h:5.6,cost:160,fish:2,treasure:58,wish:45,moment:25,size:1.4},
+ {name:'The Reef Village',hx:6,hz:4,gx:6.7,gz:4.7,h:7.0,cost:800,fish:5,treasure:130,wish:130,moment:60,size:1.5},
+ {name:'The Sunken Town',hx:8,hz:5,gx:8.8,gz:5.8,h:8.4,cost:6000,fish:10,citrus:true,treasure:300,wish:420,moment:120,size:1.62},
+ {name:'Puffopolis',hx:11,hz:7,gx:12,gz:8,h:10,cost:24000,fish:18,treasure:700,wish:1100,moment:250,size:1.75}];
 const b=(name,size,tier,cost,o)=>({name,size,tier,cost,...o});
 // `after` is the quest that reveals a building. The shop only ever shows what is unlocked, plus the next thing coming.
 // `fun` is what neighbours do there. `note` is where it came from: everything in the city was in Nan's boxes.
@@ -26,14 +30,14 @@ export const BUILD={
  teapot_house:b('Teapot townhouse',2,3,240,{after:'photo1',home:5,income:14,every:24,time:16,text:'Home for 5 fish',note:'It poured badly for forty years and she would not hear a word against it.'}),
  bath_house:b('Soap-dish bath house',2,3,420,{after:'build:teapot_house1',income:32,every:26,beauty:5,time:16,fun:'bath',cap:3,text:'Neighbours come out sparkling',note:'Two children, one bath, and most of the water on the floor.'}),
  coral_brain:b('Brain coral',1,3,40,{after:'look1',beauty:4,time:1.5,text:'Keeps Puffy cheerful'}),
- music_box:b('Music box theatre',2,4,900,{after:'tier4',income:75,every:34,beauty:10,time:24,fun:'show',parts:['music_box_spin'],text:'Puts on a show for everyone',note:'She wound it when the weather was bad.'}),
- bakery:b('Toaster bakery',2,4,1200,{after:'build:music_box1',income:95,every:34,food:2,time:22,fun:'shop',cap:3,parts:['bakery_toast'],text:'Neighbours pop in. So does the toast',note:'It only ever did one side. You got used to it.'}),
- library:b('Storybook library',2,4,1500,{after:'wish6',income:90,every:34,beauty:12,time:24,fun:'read',cap:4,text:'Neighbours gather for a story',note:'She did all the voices. Even the narrator had a voice.'}),
- clock_tower:b('Pocket-watch tower',2,5,5000,{after:'tier5',max:1,boost:.2,beauty:12,time:30,parts:['clock_hour','clock_minute'],text:'All earnings +20%',note:'Grandad’s watch. It is going again.'}),
- castle:b('The Sandcastle',3,5,10000,{after:'build:clock_tower1',max:1,home:12,income:260,every:40,beauty:30,time:45,text:'Home for 12, and a crown for the reef',note:'We built one every summer, and every evening the sea had it back. Not this one.'})};
+ music_box:b('Music box theatre',2,4,1300,{after:'tier4',income:75,every:34,beauty:10,time:24,fun:'show',parts:['music_box_spin'],text:'Puts on a show for everyone',note:'She wound it when the weather was bad.'}),
+ bakery:b('Toaster bakery',2,4,2400,{after:'build:music_box1',income:95,every:34,food:2,time:22,fun:'shop',cap:3,parts:['bakery_toast'],text:'Neighbours pop in. So does the toast',note:'It only ever did one side. You got used to it.'}),
+ library:b('Storybook library',2,4,3800,{after:'wish6',income:90,every:34,beauty:12,time:24,fun:'read',cap:4,text:'Neighbours gather for a story',note:'She did all the voices. Even the narrator had a voice.'}),
+ clock_tower:b('Pocket-watch tower',2,5,14000,{after:'tier5',max:1,boost:.2,beauty:12,time:30,parts:['clock_hour','clock_minute'],text:'All earnings +20%',note:'Grandad’s watch. It is going again.'}),
+ castle:b('The Sandcastle',3,5,36000,{after:'build:clock_tower1',max:1,home:12,income:260,every:40,beauty:30,time:45,text:'Home for 12, and a crown for the reef',note:'We built one every summer, and every evening the sea had it back. Not this one.'})};
 export const FISH={tetra:{name:'Neon tetra',tier:1,cost:15,scale:.50,text:'Swims in a glittering little shoal'},clown:{name:'Clownfish',tier:2,cost:45,scale:.56,text:'Thinks it is the funny one'},tang:{name:'Blue tang',tier:3,cost:120,scale:.68,text:'Forgets your name, never your kindness'},angel:{name:'Angelfish',tier:4,cost:320,scale:.72,text:'Very elegant. Knows it.'},jelly:{name:'Moon jelly',tier:4,cost:520,scale:.62,text:'Glows in the dark'}};
 export const WORKERS={worker_shrimp:{name:'Pip the shrimp',job:'Scrubs the glass',tier:2,cost:180},worker_crab:{name:'Bolt the hermit crab',job:'Builds three times faster',tier:2,cost:240},worker_snail:{name:'Mabel the snail',job:'Tends the tree and gardens',tier:3,cost:420},worker_seahorse:{name:'Otto the seahorse',job:'Collects pearls for you',tier:4,cost:900}};
-export const SKINS={gold:{name:'Goldfish',cost:0,main:'#ff6206',belly:'#ffd49a',fin:'#fff0d8'},calico:{name:'Calico',cost:180,main:'#ff7a1e',belly:'#fff2e2',fin:'#ffffff',spot:'#2c2a3a',s:1},koi:{name:'Koi',cost:320,main:'#fff6ec',belly:'#ffffff',fin:'#ffe1d8',spot:'#f0320f',s:1},moor:{name:'Black moor',cost:450,main:'#25202e',belly:'#5b4a52',fin:'#8d6a5a'},sakura:{name:'Cherry blossom',cost:600,main:'#ff86ac',belly:'#fff0f4',fin:'#ffd9ea',spot:'#ffffff',s:.8},citrus:{name:'Marmalade',cost:-1,main:'#ff9a00',belly:'#ffe76a',fin:'#8fd14a',how:'Grow Citrus to unlock'},mint:{name:'Sea glass',cost:1100,main:'#27b79a',belly:'#e2fff0',fin:'#b7f7ff'},nacre:{name:'Mother of pearl',cost:-1,main:'#e6d3f0',belly:'#ffffff',fin:'#c4eef0',spark:1,how:'Find all 10 lost treasures'},beach:{name:'Beachcomber',cost:-1,tier:2,main:'#ff8a5c',belly:'#ffe9b8',fin:'#ffd98a',spot:'#fff0c9',s:.55},isle:{name:'Islander',cost:-1,tier:3,main:'#ff5a72',belly:'#fff0d2',fin:'#43d3c4',spot:'#ffb02e',s:.6},star:{name:'Opening night',cost:-1,tier:4,main:'#6a3fb5',belly:'#f3d6ff',fin:'#ff9ac0',spot:'#ffd45a',s:.45},mayor:{name:'Mayor of Puffopolis',cost:-1,tier:5,main:'#f2a51e',belly:'#fff6d8',fin:'#d8324a',spark:1},galaxy:{name:'Midnight sky',cost:3200,main:'#2a1f7a',belly:'#8a5be0',fin:'#ff9ae0',spot:'#143a9a',s:1,spark:1}};
+export const SKINS={gold:{name:'Goldfish',cost:0,main:'#ff6206',belly:'#ffd49a',fin:'#fff0d8'},calico:{name:'Calico',cost:180,main:'#ff7a1e',belly:'#fff2e2',fin:'#ffffff',spot:'#2c2a3a',s:1},koi:{name:'Koi',cost:320,main:'#fff6ec',belly:'#ffffff',fin:'#ffe1d8',spot:'#f0320f',s:1},moor:{name:'Black moor',cost:450,main:'#25202e',belly:'#5b4a52',fin:'#8d6a5a'},sakura:{name:'Cherry blossom',cost:600,main:'#ff86ac',belly:'#fff0f4',fin:'#ffd9ea',spot:'#ffffff',s:.8},citrus:{name:'Marmalade',cost:-1,main:'#ff9a00',belly:'#ffe76a',fin:'#8fd14a',how:'Grow Citrus to unlock'},mint:{name:'Sea glass',cost:1100,main:'#27b79a',belly:'#e2fff0',fin:'#b7f7ff'},nacre:{name:'Mother of pearl',cost:-1,main:'#e6d3f0',belly:'#ffffff',fin:'#c4eef0',spark:1,how:'Find the 10 treasures of the kitchen'},beach:{name:'Beachcomber',cost:-1,tier:2,main:'#ff8a5c',belly:'#ffe9b8',fin:'#ffd98a',spot:'#fff0c9',s:.55},isle:{name:'Islander',cost:-1,tier:3,main:'#ff5a72',belly:'#fff0d2',fin:'#43d3c4',spot:'#ffb02e',s:.6},star:{name:'Opening night',cost:-1,tier:4,main:'#6a3fb5',belly:'#f3d6ff',fin:'#ff9ac0',spot:'#ffd45a',s:.45},mayor:{name:'Mayor of Puffopolis',cost:-1,tier:5,main:'#f2a51e',belly:'#fff6d8',fin:'#d8324a',spark:1},galaxy:{name:'Midnight sky',cost:3200,main:'#2a1f7a',belly:'#8a5be0',fin:'#ff9ae0',spot:'#143a9a',s:1,spark:1}};
 // One hat per new home. Hats and colours mix freely.
 export const HATS={straw:{name:'Straw hat',tier:2,skin:'beach',from:'Nan’s, for the seaside.'},flowers:{name:'Flower crown',tier:3,skin:'isle',from:'The children in Tuvalu made it.'},top:{name:'Top hat',tier:4,skin:'star',from:'From a box marked “Fancy”.'},crown:{name:'Paper-shop crown',tier:5,skin:'mayor',from:'The whole town chipped in.'}};
 // What Puffy can learn, by friendship level.
@@ -92,4 +96,12 @@ export const GOALS=[
  {k:'photo',n:1,t:'Take a photo of Puffy and Citrus',r:120,p:'ic_camera'},{k:'build:teapot_house',n:1,t:'Raise a teapot townhouse',r:120},{k:'build:bath_house',n:1,t:'Run a bath for the neighbours',r:150},{k:'look',n:1,t:'Give the tank a new look',r:150,p:'spiral_shell'},{k:'tier',n:4,t:'Grow into the Sunken Town',r:300,abs:1,p:'hat_top'},
  {k:'build:music_box',n:1,t:'Wind up the music box for Belle',r:300},{k:'build:bakery',n:1,t:'Fire up the toaster bakery',r:350},{k:'wish',n:6,t:'Grant 6 wishes around town',r:400,p:'angel',abs:2},{k:'build:library',n:1,t:'Open the storybook library',r:450},{k:'tier',n:5,t:'Found Puffopolis',r:800,abs:1,p:'hat_crown'},
  {k:'build:clock_tower',n:1,t:'Get Grandad’s watch going again',r:900},{k:'build:castle',n:1,t:'Build a sandcastle that stays',r:1500}];
-export const goalId=g=>g.k+g.n;
+
+
+export const goalId=g=>g.id||g.k+g.n;
+for(const {after,...g} of EXTRA) GOALS.splice(GOALS.findIndex(q=>goalId(q)===after)+1,0,g);
+// Ads and the club, in one place. Everything here is optional help: no quest, building or story needs it.
+export const BOOSTS={perDay:4,clubPerDay:8,gap:180,wind:600,minTier:3};
+for(const p of PACKS){ PLACES[p.place.k]=p.place; TIERS.push(...p.tiers.map(t=>({...t,place:p.place.k}))); Object.assign(BUILD,p.build); Object.assign(FISH,p.fish); Object.assign(HATS,p.hats); Object.assign(SKINS,p.skins); Object.assign(LOOKS.sand,p.looks.sand); Object.assign(LOOKS.water,p.looks.water); Object.assign(TREASURES,p.treasures); Object.assign(MOMENTS,p.moments); Object.assign(STORIES,p.stories); for(const k in p.guests) GUESTS[k]={...p.guests[k],place:p.place.k}; LETTERS.push(...p.letters); GOALS.push(...p.goals); }
+GUESTS.mouse.place='table'; for(const t of TIERS) if(t) t.place??='table'; Object.assign(BUILD,CURIOS); Object.assign(HATS,STALL_HATS);
+for(const k in STORY_SKINS) SKINS[k]={...STORY_SKINS[k],cost:-1,friend:Object.values(STORIES).find(q=>q.skin===k).name}; for(const k in STALL_SKINS) SKINS[k]={...STALL_SKINS[k],cost:-1,stall:1};

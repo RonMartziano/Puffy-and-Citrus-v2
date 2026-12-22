@@ -11,7 +11,46 @@ Tools live in `.tools/` (Node and Blender 5.3 as a Python module), so nothing is
     npm run build      # static site in dist/
 
 On iPhone: open the Network address in Safari, then Share > Add to Home Screen for full screen.
-Add `?dev&night=1` to the address to preview night. To start over, clear the site's data.
+Add `?dev&night=1` to the address to preview night.
+
+## Accounts and saving (Supabase)
+1. Make a project at supabase.com and copy `.env.example` to `.env.local`.
+2. Fill in `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_ACCESS_TOKEN`.
+3. Stop and start `npm run dev`. The first start creates the tables and settings (`npm run setup:supabase` does it by hand).
+
+Without an access token: paste `supabase/migrations/*.sql` into the SQL editor and turn off "Confirm email" for the Email provider.
+Until the keys are there the game plays as a preview and says that nothing is kept.
+For hosting, set only the two `VITE_` values. Never give the host the access token.
+
+- Everything is saved in the database, about every ten seconds and when the page closes. Nothing is written to the browser, not
+  even the sign-in, so players sign in each time the page loads. A town from before accounts moves over on first sign-up.
+- Supabase needs an email per account, so a username is stored as `name@<project host>`. No mail is ever sent, which also means
+  a forgotten password can't be recovered by the player; reset it in the Supabase dashboard.
+- The newest screen wins: opening the town elsewhere stops the older page from saving.
+- Saves come from the player's device, so pearls could be edited by a determined player. Fine for a single-player game;
+  don't build leaderboards or trading on them.
+
+## Add a chapter
+Copy `src/campaign/shore.js`, change the content, and add it to `PACKS` in `src/data.js`. A chapter is plain data: tank sizes,
+buildings, fish, letters, quest steps, guests and an ending. It needs a models file in `public/models`, two backdrops in
+`public/env`, sketches in `src/sketches.js`, and a run of `node test/economy.mjs` to check the pacing.
+
+## Adverts and the club
+`Game.canBoost` holds the rules and `BOOSTS` in `data.js` the numbers. Adverts only play when a player taps a button that says
+what they get: finish a building, double the pearls from while they were away, ten minutes of double earnings, or call the boat
+back. Four a day, three minutes apart, only after meeting Barnaby. Nothing in the story needs one. The public web build has none;
+development shows a stand-in.
+
+## iPhone release
+`npm run ios` builds the game into `ios/`. It needs a Mac with Xcode, and then:
+1. Change `appId` in `capacitor.config.json` and the bundle id in Xcode. Add the app icon.
+2. AdMob: put the app id in `ios/App/App/Info.plist` (Google's test id is there now), add the full `SKAdNetworkItems` list from
+   Google's guide, set `VITE_ADMOB_REWARDED_IOS`, and make a consent message in AdMob.
+3. RevenueCat: an entitlement called `club`, a current offering, `VITE_REVENUECAT_IOS_KEY`, and a webhook to
+   `https://<project>.supabase.co/functions/v1/revenuecat` using the same text as `REVENUECAT_WEBHOOK_AUTH`.
+4. Terms and privacy pages: `VITE_TERMS_URL`, `VITE_PRIVACY_URL`.
+5. Sign in with Apple: turn on the Apple provider in Supabase, add a native Apple sign-in plugin, and pass its token to
+   `Cloud.signInApple` in `src/cloud.js`.
 
 ### From a fresh clone
 `.tools/` is not in the repo. With Node 22 or newer installed:
@@ -28,7 +67,10 @@ Add these to the address with `?dev`: `night=1` for night, `season=0` to `3` for
 ## Where things are
 | Path | What |
 |---|---|
-| `src/data.js` | All balance and content: prices, tiers, fish, helpers, skins, goals |
+| `src/campaign/` | The story: neighbours, guests, the boat, and one file per chapter |
+| `src/data.js` | Balance and content for the kitchen; joins the chapters together |
+| `src/cloud.js` `ads.js` `club.js` | Accounts and saves, adverts, subscription |
+| `supabase/` `scripts/` | Database, membership webhook, setup |
 | `src/game.js` | Rules only, no graphics. Safe to simulate |
 | `src/world.js` `actors.js` `materials.js` `post.js` | Tank, characters, water/caustics shaders, bloom and depth of field |
 | `src/main.js` | Camera, touch input, cinematics, main loop |
@@ -42,7 +84,9 @@ Add these to the address with `?dev`: `night=1` for night, `season=0` to `3` for
     .tools/blender/bin/python art/room.py day     # or night
 
 ## Check it
-    node test/economy.mjs    # simulates the whole game and prints pacing
+    npm test                 # rules, pacing, database, setup and accounts; no dev server needed
+    node test/places.mjs     # later chapters, stall, boat, guests, optional adverts (dev server running)
+    node test/economy.mjs    # simulates the whole game and prints pacing (PACE=30 for a slower player)
     node test/play.mjs       # plays the opening with real input (dev server must be running)
     node test/life.mjs       # neighbours, sleep, paint, journal, photo mode
     node test/new.mjs        # tricks, favours, letters, moving the tree, the orange, landmark scenes
