@@ -1,6 +1,6 @@
 # Puffy & Citrus 2
 
-A cosy 3D aquarium that grows into a city. Raise Puffy the goldfish, build homes from lost human things
+A cosy 3D underwater world that grows into a city. Raise Puffy the goldfish, build homes from lost human things
 (a teapot townhouse, a teacup café, a pocket-watch tower), tend a strange tree, and meet Citrus.
 
 ## Run it
@@ -29,6 +29,10 @@ Until the keys are there the game plays as a preview and says that nothing is ke
 - Saves come from the player's device, so pearls could be edited by a determined player. Fine for a single-player game;
   don't build leaderboards or trading on them.
 
+## Telling players about a new version
+Nothing to do: every build publishes its own id in `version.json`. Open games look at it once a minute and when somebody returns
+to the page, and show "There’s a new version of the game" with a Refresh button that saves first.
+
 ## Hosting on GitHub Pages
 `.github/workflows/pages.yml` builds and publishes the game on every push to `main`. The keys come from the repository's secrets
 (Settings > Secrets and variables > Actions > New repository secret):
@@ -43,7 +47,7 @@ Turn it on once: Settings > Pages > Source > GitHub Actions. GitHub's free plan 
 site is public either way. Until both required secrets exist, the workflow stops with a warning and publishes nothing.
 
 ## Add a chapter
-Copy `src/campaign/shore.js`, change the content, and add it to `PACKS` in `src/data.js`. A chapter is plain data: tank sizes,
+Copy `src/campaign/shore.js`, change the content, and add it to `PACKS` in `src/data.js`. A chapter is plain data: town sizes,
 buildings, fish, letters, quest steps, guests and an ending. It needs a models file in `public/models`, two backdrops in
 `public/env`, sketches in `src/sketches.js`, and a run of `node test/economy.mjs` to check the pacing.
 
@@ -85,18 +89,20 @@ Add these to the address with `?dev`: `night=1` for night, `season=0` to `3` for
 | `src/cloud.js` `ads.js` `club.js` | Accounts and saves, adverts, subscription |
 | `supabase/` `scripts/` | Database, membership webhook, setup |
 | `src/game.js` | Rules only, no graphics. Safe to simulate |
-| `src/world.js` `actors.js` `materials.js` `post.js` | Tank, characters, water/caustics shaders, bloom and depth of field |
+| `src/puffy.js` | Puffy and Citrus: springs, tail, expressions, gestures and tricks |
+| `src/materials.js` | Shaders: water, light, and the drawn faces |
+| `src/world.js` `actors.js` `post.js` | Sea floor and scenery, the other residents, bloom and depth of field |
 | `src/main.js` | Camera, touch input, cinematics, main loop |
 | `src/songs.js` `audio.js` | The eight tunes, and the instruments and effects that play them |
 | `src/ui.js` `style.css` `sketches.js` | Interface, and Belle's pencil drawings |
-| `art/*.py` | Blender models and the path-traced room |
+| `art/*.py` | Blender models |
 
 ## Change the art
-    .tools/blender/bin/python art/characters.py   # or buildings.py, extras.py, treasures.py
+    .tools/blender/bin/python art/characters.py   # or reef.py, buildings.py, extras.py, treasures.py
     node art/pack.mjs                             # compress into public/models
-    .tools/blender/bin/python art/room.py day     # or night
 
 ## Check it
+    node test/phone.mjs      # iPhone browser bars and the new-version notice; no dev server needed
     npm test                 # rules, pacing, database, setup and accounts; no dev server needed
     node test/cards.mjs      # screenshots of the title, cards, letters and tricks on phone and desktop
     node test/places.mjs     # later chapters, stall, boat, guests, optional adverts (dev server running)

@@ -5,7 +5,7 @@ const OLD=['eat3','pet1','pop3','build:shell_cottage1','fish1','build:kelp_bed1'
 const RENAMED={tend3:'tend2'};
 const nextGoal=done=>{ const i=GOALS.findIndex(g=>!done.includes(goalId(g))); return i<0?GOALS.length:i; };
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-export const fresh=()=>({v:1,pearls:40,gift:false,tt:14,tier:1,hunger:.42,joy:.55,clean:.86,bond:0,flakes:6,ft:0,pt:5,b:[],nid:1,fish:{},workers:[],tree:null,citrus:false,skins:['gold'],skin:'gold',done:[],moments:[],found:{},read:[],mail:0,fresh:0,photos:0,tricks:0,hats:[],hat:'',replies:{},wish:null,wishT:20,wished:[],wishes:0,pot:0,potT:4,seen:[],sand:'shore',water:'lagoon',looks:['shore','lagoon'],goal:0,gp:0,top:1,place:'table',rooms:{},story:{},guests:{},guest:null,guestT:60,boat:null,posts:[],trips:0,bought:0,stalled:0,ups:0,apot:0,windT:0,day:'',ads:{day:'',n:0,last:0},clock:.18,last:Date.now(),intro:false,puffyBubble:0,mute:false});
+export const fresh=()=>({v:1,pearls:40,gift:false,tt:14,tier:1,hunger:.42,joy:.55,clean:.86,bond:0,flakes:6,ft:0,pt:5,b:[],nid:1,fish:{},workers:[],tree:null,citrus:false,skins:['gold','classic'],skin:'gold',done:[],moments:[],found:{},read:[],mail:0,fresh:0,photos:0,tricks:0,hats:[],hat:'',replies:{},wish:null,wishT:20,wished:[],wishes:0,pot:0,potT:4,seen:[],sand:'shore',water:'lagoon',looks:['shore','lagoon'],goal:0,gp:0,top:1,place:'table',rooms:{},story:{},guests:{},guest:null,guestT:60,boat:null,posts:[],trips:0,bought:0,stalled:0,ups:0,apot:0,windT:0,day:'',ads:{day:'',n:0,last:0},clock:.18,last:Date.now(),intro:false,puffyBubble:0,mute:false});
 export class Game{
   constructor(s){ this.s=s||fresh(); this.h={}; }
   on(k,f){ (this.h[k]??=[]).push(f); return this; } emit(k,d){ (this.h[k]||[]).forEach(f=>f(d)); }
@@ -13,13 +13,13 @@ export class Game{
   static from(s){ if(s?.v!==1) return new Game(); s=JSON.parse(JSON.stringify(s)); if('rush' in s){ if(s.goal>3) s.goal--; else if(s.goal===3) s.gp=0; delete s.rush; } if(!s.done){ s.done=OLD.slice(0,s.goal||0); const g=nextGoal(s.done); if(g!==s.goal) s.gp=0; s.goal=g; } const n=new Game({...fresh(),...s}); if(!PLACES[n.s.place]) n.s.place='table'; n.catchUp(s); return n; }
   now(){ return Date.now()+(this.skew||0); }
   // Brings a save from an earlier version up to date without taking anything away.
-  catchUp(old){ const s=this.s; if(!old.top){ s.top=s.tier; s.ups=s.b.reduce((a,b)=>a+b.lvl-1,0); if(s.ended&&!s.read.includes('castle')) s.read.push('castle'); } s.done=s.done.map(k=>RENAMED[k]||k); const has=k=>this.s.b.some(b=>b.type===k&&b.build<=0);
+  catchUp(old){ const s=this.s; if(!old.top){ s.top=s.tier; s.ups=s.b.reduce((a,b)=>a+b.lvl-1,0); if(s.ended&&!s.read.includes('castle')) s.read.push('castle'); } s.done=s.done.map(k=>RENAMED[k]||k); if(!s.skins.includes('classic')) s.skins.push('classic'); const has=k=>this.s.b.some(b=>b.type===k&&b.build<=0);
     if(!old.wished){ if(s.tier>=3||s.done.includes('worker1')){ for(const k of['visit1','trick1','wish1']) if(s.done.includes('tier3')&&!s.done.includes(k)) s.done.push(k); } for(const b of s.b){ if(b.ready) b.ready=this.value(b); } s.seen=[...new Set(s.b.map(b=>b.type))]; }
     for(const [k,h] of Object.entries(HATS)) if(h.tier&&s.top>=h.tier&&!s.hats.includes(k)){ s.hats.push(k); if(!s.skins.includes(h.skin)) s.skins.push(h.skin); }
     if(s.tree){ s.tree.x??=4; s.tree.z??=-4; } if(s.wish&&!WISHES.some(w=>w.k===s.wish.k)) s.wish=null; for(const g of GOALS) if(g.k.startsWith('build:')&&has(g.k.slice(6))&&!s.done.includes(goalId(g))&&s.tier>BUILD[g.k.slice(6)].tier) s.done.push(goalId(g)); const g=nextGoal(s.done); if(g!==s.goal){ s.goal=g; s.gp=0; } this.goal(null); }
   snapshot(){ this.s.last=this.now(); return this.s; }
   get T(){ return TIERS[this.s.tier]; } get fishCount(){ return Object.values(this.s.fish).reduce((a,b)=>a+b,0); }
-  // `s.b` is the tank you are looking at. The others wait in s.rooms, and keep earning.
+  // `s.b` is the place you are looking at. The others wait in s.rooms, and keep earning.
   live(){ return this.s.b.filter(b=>b.build<=0); } away(){ return Object.values(this.s.rooms).flatMap(r=>r.b); } all(){ return [...this.live(),...this.away().filter(b=>b.build<=0)]; }
   get top(){ return TIERS[this.s.top]; } get club(){ return (this.clubUntil||0)>this.now(); }
   sum(k){ return (['home','boost','food','grow'].includes(k)?this.all():this.live()).reduce((a,b)=>a+(BUILD[b.type][k]||0)*(k==='home'||k==='boost'?1:1+.5*(b.lvl-1)),0); }

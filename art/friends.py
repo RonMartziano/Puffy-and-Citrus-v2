@@ -3,7 +3,7 @@ import sys,os,ast; sys.path.insert(0,os.path.dirname(__file__))
 from kit import *
 # borrow the fish kit from characters.py without running it
 src=open(os.path.join(os.path.dirname(__file__),'characters.py')).read()
-exec(compile(ast.Module([n for n in ast.parse(src).body if (isinstance(n,ast.FunctionDef) and n.name in('body','fan','ffin','smile','eyes')) or (isinstance(n,ast.Assign) and getattr(n.targets[0],'id','')=='tail2')],[]),'fishkit','exec'))
+exec(compile(ast.Module([n for n in ast.parse(src).body if (isinstance(n,ast.FunctionDef) and n.name in('body','fan','ffin')) or (isinstance(n,ast.Assign) and getattr(n.targets[0],'id','')=='tail2')],[]),'fishkit','exec'))
 reset(); random.seed(8); np.random.seed(8); OBS=[]
 def add(n,p,**k): k.setdefault('dist',.5); OBS.append(done(n,p,**k)); return OBS[-1]
 def dots(x,y,z,r=.028): return [P(ball(r,(x,s*y,z),nu=14,nv=10),'#1a1016',.08) for s in(-1,1)]+[P(ball(r*.32,(x+r*.75,s*y+s*r*.35,z+r*.5),nu=8,nv=6),'#ffffff',.1,0,.8) for s in(-1,1)]
@@ -33,16 +33,15 @@ m+=[P(tube([(.24,-.26,1.06),(.24,-.26,.96)],.005,6,3),BR,.3,1),P(ball(.04,(.24,-
 m+=[P(tube([(-.36,.2,.62),(-.42,.24,.50)],.008,6,4),CR,.8),P(ball(.07,(-.43,.25,.44),(1,1,1.2),14,10),'#c2a06a',.9)]
 add('merchant',m,ao=.55)
 # ---- Fancy guppy
-b=body([(.44,0,0,0),(.42,0,.055,.05),(.28,.0,.13,.10),(.05,0,.15,.10),(-.18,0,.10,.065),(-.36,0,.055,.03),(-.40,0,0,0)],56,60); s=smile(b,-.03,.028)
-P(b,lambda q:mixc(mixc(C('#ffe9c4'),C('#42c8d8'),smooth(.15,-.25,q[:,0])),C('#7a4be0'),smooth(-.05,-.34,q[:,0])*(.5+.5*np.sin(q[:,0]*50+q[:,2]*30))),.25)
-OBS.append(done('fish_guppy',[b,s]+eyes(.27,.082,.03,.055)+[ffin(lambda u:(-.37+0*u,0*u,(u-.5)*.09),-62,62,.52,'#7a4be0','#ff8f5a','#ffe26a',nu=44,nv=20,nr=5,rip=.03,lob=lambda u:.82+.10*np.abs(np.sin(u*pi*5))),ffin(lambda u:(-.02-.10*u,0*u,.14-.02*u),120,30,.30,'#ff8f5a','#ffe26a',nu=18,nv=12,nr=3,rip=.012),ffin(lambda u:(-.06-.1*u,0*u,-.12+.03*u),-80,-30,.14,'#42c8d8','#d8f8ff',nu=12,nv=8,nr=2,rip=.006)],ao=.2,ground=False,dist=.3))
+b=body([(.42,0,0,0),(.405,0,.08,.075),(.30,0,.17,.15),(.06,0,.205,.175),(-.16,0,.14,.11),(-.34,0,.065,.035),(-.40,0,0,0)],56,60)
+P(b,lambda q:mixc(mixc(C('#ffe9c4'),C('#42c8d8'),smooth(.10,-.25,q[:,0])),C('#7a4be0'),smooth(-.05,-.34,q[:,0])*(.5+.5*np.sin(q[:,0]*50+q[:,2]*30))),.25)
+OBS.append(done('fish_guppy',[b]+[ffin(lambda u:(-.37+0*u,0*u,(u-.5)*.09),-62,62,.52,'#7a4be0','#ff8f5a','#ffe26a',nu=44,nv=20,nr=5,rip=.03,lob=lambda u:.82+.10*np.abs(np.sin(u*pi*5))),ffin(lambda u:(-.02-.10*u,0*u,.185-.03*u),120,30,.30,'#ff8f5a','#ffe26a',nu=18,nv=12,nr=3,rip=.012),ffin(lambda u:(-.06-.1*u,0*u,-.12+.03*u),-80,-30,.14,'#42c8d8','#d8f8ff',nu=12,nv=8,nr=2,rip=.006)],ao=.2,ground=False,dist=.3))
 # ---- Pufferfish: round, spotted, permanently surprised
 b=ball(.36,(0,0,0),(1.08,1,.94),72,48); P(b,lambda q:mixc(mixc(C('#fff8e4'),C('#e8b84a'),smooth(-.10,.10,q[:,2])),C('#8a5a2a'),smooth(.02,.12,q[:,2])*np.array([1. if noise.voronoi(Vector(c)*9)[0][0]<.30 else 0. for c in q])*.8),.4); q_=[b]
 for i in range(70):
     z=1-(i+.5)/70*2; r=math.sqrt(1-z*z); a=i*2.39996; d=np.array([r*math.cos(a)*1.08,r*math.sin(a),z*.94])
     if d[0]>.80 or (d[0]>.45 and abs(d[2])<.4): continue
     o=lathe([(.020,0),(0,.075)],8,3,False); xf(o,tuple(d*.352),tuple(Vector(d).to_track_quat('Z','Y').to_euler())); q_.append(P(o,'#fff0c8',.5))
-q_+=eyes(.24,.235,.10,.092)+[P(ball(1,(.375,0,-.045),(.035,.055,.045),20,14),'#ff9a7a',.5),P(ball(1,(.402,0,-.045),(.012,.028,.022),14,10),'#5a1a14',.5)]+[P(ball(1,(.29,s_*.21,-.05),(.02,.045,.03),14,8),'#ff8f7a',.6) for s_ in(-1,1)]
 q_+=[ffin(lambda u:(-.36+0*u,0*u,(u-.5)*.09),-42,42,.22,'#e8b84a','#fff0c8',nu=18,nv=10,nr=3,rip=.01),ffin(lambda u:(-.18-.10*u,0*u,.28-.05*u),110,40,.13,'#e8b84a','#fff0c8',nu=12,nv=8,nr=2,rip=.006)]+[ffin(lambda u:(.02-.04*u,s_*.34+0*u,.02-.10*u),20,-50,.20,'#e8b84a','#fff0c8',side=s_*.8,nu=14,nv=10,nr=2,rip=.008) for s_ in(-1,1)]
 OBS.append(done('fish_puffer',q_,ao=.2,ground=False,dist=.3))
 # ---- Baby ray
