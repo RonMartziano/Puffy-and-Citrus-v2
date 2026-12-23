@@ -20,7 +20,6 @@ Add `?dev&night=1` to the address to preview night.
 
 Without an access token: paste `supabase/migrations/*.sql` into the SQL editor and turn off "Confirm email" for the Email provider.
 Until the keys are there the game plays as a preview and says that nothing is kept.
-For hosting, set only the two `VITE_` values. Never give the host the access token.
 
 - Everything is saved in the database, about every ten seconds and when the page closes. Nothing is written to the browser, not
   even the sign-in, so players sign in each time the page loads. A town from before accounts moves over on first sign-up.
@@ -29,6 +28,19 @@ For hosting, set only the two `VITE_` values. Never give the host the access tok
 - The newest screen wins: opening the town elsewhere stops the older page from saving.
 - Saves come from the player's device, so pearls could be edited by a determined player. Fine for a single-player game;
   don't build leaderboards or trading on them.
+
+## Hosting on GitHub Pages
+`.github/workflows/pages.yml` builds and publishes the game on every push to `main`. The keys come from the repository's secrets
+(Settings > Secrets and variables > Actions > New repository secret):
+
+| Secret | What it does |
+|---|---|
+| `VITE_SUPABASE_URL` | Required |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Required. Ends up inside the public page, which is what it's for; the database rules protect the data. Never use the `service_role` or secret key here |
+| `SUPABASE_ACCESS_TOKEN` | Optional. Creates and updates the tables on each deploy. Used only by that step, never part of the page |
+
+Turn it on once: Settings > Pages > Source > GitHub Actions. GitHub's free plan needs a public repository for Pages, and the
+site is public either way. Until both required secrets exist, the workflow stops with a warning and publishes nothing.
 
 ## Add a chapter
 Copy `src/campaign/shore.js`, change the content, and add it to `PACKS` in `src/data.js`. A chapter is plain data: tank sizes,
@@ -85,6 +97,7 @@ Add these to the address with `?dev`: `night=1` for night, `season=0` to `3` for
 
 ## Check it
     npm test                 # rules, pacing, database, setup and accounts; no dev server needed
+    node test/cards.mjs      # screenshots of the title, cards, letters and tricks on phone and desktop
     node test/places.mjs     # later chapters, stall, boat, guests, optional adverts (dev server running)
     node test/economy.mjs    # simulates the whole game and prints pacing (PACE=30 for a slower player)
     node test/play.mjs       # plays the opening with real input (dev server must be running)

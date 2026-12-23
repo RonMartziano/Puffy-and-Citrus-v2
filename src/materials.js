@@ -1,7 +1,7 @@
 // Every surface shares one set of uniforms, so water, caustics, light shafts and night glow stay in sync.
 import * as THREE from 'three';
 export const U = {
-  uTime:{value:0}, uNight:{value:0}, uSun:{value:new THREE.Vector3(-.5,.82,.28).normalize()}, uSunCol:{value:new THREE.Color(1,.8,.55)},
+  uTime:{value:0}, uFlat:{value:0}, uNight:{value:0}, uSun:{value:new THREE.Vector3(-.5,.82,.28).normalize()}, uSunCol:{value:new THREE.Color(1,.8,.55)},
   uMin:{value:new THREE.Vector3(-3,0,-3)}, uMax:{value:new THREE.Vector3(3,5,3)},
   uShallow:{value:new THREE.Color('#6fd6cf')}, uDeep:{value:new THREE.Color('#0f6f86')}, uDensity:{value:.05}, uMurk:{value:0}, uCaustic:{value:1}, uBeam:{value:0}, uDusk:{value:0}, uSeason:{value:0}, uWin:{value:1}, uSandA:{value:new THREE.Color('#d9b68e')}, uSandB:{value:new THREE.Color('#eed5b1')}, uBeamPos:{value:new THREE.Vector3()}, uLamps:{value:Array.from({length:12},()=>new THREE.Vector4())},
 };
@@ -55,7 +55,7 @@ export function surface(kind='toy',o={}){
       wp_=instanceMatrix*wp_;
       #endif
       vW=(modelMatrix*wp_).xyz;`);
-    let f=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vUv0,vAux; varying vec3 vW,vObj; uniform float uSat,uFlash,uSpot,uSpark; uniform vec3 uFlashCol,cMain,cBelly,cFin,cSpot,uSandA,uSandB;'+WATER)
+    let f=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vUv0,vAux; varying vec3 vW,vObj; uniform float uSat,uFlash,uSpot,uSpark,uFlat; uniform vec3 uFlashCol,cMain,cBelly,cFin,cSpot,uSandA,uSandB;'+WATER)
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vUv0.x'+(kind==='toy'?'+(vn3(vW*9.)-.5)*.12':'')+',.05,1.);')
      .replace('#include <metalnessmap_fragment>','float metalnessFactor=vAux.x;');
     if(o.paint) f=f.replace('#include <common>','#include <common>\nuniform vec3 uPaint,uKey;').replace('#include <color_fragment>',/*glsl*/`#include <color_fragment>
@@ -91,6 +91,8 @@ export function surface(kind='toy',o={}){
       float em=vUv0.y; outgoingLight+=diffuseColor.rgb*em*${F?'mix(.45,1.25,uNight)':'mix(.42,3.4,uNight)*uSat'};
       outgoingLight=mix(outgoingLight,uFlashCol*1.4,uFlash);
       outgoingLight=throughWater(outgoingLight,cameraPosition,vW);
+      // catalogue pictures: flat colour with one shadow tone, then a pass of normals and depth for the ink lines
+      if(uFlat>.5){ vec3 nn=normalize(normal); outgoingLight=uFlat>1.5?vec3(nn.xy*.5+.5,gl_FragCoord.z):diffuseColor.rgb*mix(vec3(.60,.52,.74),vec3(1.),smoothstep(.0,.07,dot(nn,vec3(-.42,.66,.62)))); diffuseColor.a=1.; }
       #include <opaque_fragment>`);
     s.fragmentShader=f; };
   return m;
