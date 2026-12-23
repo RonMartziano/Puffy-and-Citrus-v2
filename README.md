@@ -21,8 +21,8 @@ Add `?dev&night=1` to the address to preview night.
 Without an access token: paste `supabase/migrations/*.sql` into the SQL editor and turn off "Confirm email" for the Email provider.
 Until the keys are there the game plays as a preview and says that nothing is kept.
 
-- Everything is saved in the database, about every ten seconds and when the page closes. Nothing is written to the browser, not
-  even the sign-in, so players sign in each time the page loads. A town from before accounts moves over on first sign-up.
+- Everything is saved in the database, about every ten seconds and when the page closes. The browser keeps
+  only the sign-in, so players stay signed in on their device until they sign out. No game data is stored there. A town from before accounts moves over on first sign-up.
 - Supabase needs an email per account, so a username is stored as `name@<project host>`. No mail is ever sent, which also means
   a forgotten password can't be recovered by the player; reset it in the Supabase dashboard.
 - The newest screen wins: opening the town elsewhere stops the older page from saving.
@@ -61,7 +61,8 @@ development shows a stand-in.
 3. RevenueCat: an entitlement called `club`, a current offering, `VITE_REVENUECAT_IOS_KEY`, and a webhook to
    `https://<project>.supabase.co/functions/v1/revenuecat` using the same text as `REVENUECAT_WEBHOOK_AUTH`.
 4. Terms and privacy pages: `VITE_TERMS_URL`, `VITE_PRIVACY_URL`.
-5. Sign in with Apple: turn on the Apple provider in Supabase, add a native Apple sign-in plugin, and pass its token to
+5. Set `SHORTEST` in `src/cloud.js` to 8. While testing, a password can be any length.
+6. Sign in with Apple: turn on the Apple provider in Supabase, add a native Apple sign-in plugin, and pass its token to
    `Cloud.signInApple` in `src/cloud.js`.
 
 ### From a fresh clone

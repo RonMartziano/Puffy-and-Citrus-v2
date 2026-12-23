@@ -11,7 +11,7 @@ const api=(env.SUPABASE_API||'https://api.supabase.com')+'/v1/projects/'+ref; co
 try{
   await call('Tables and rules','/database/query',{method:'POST',body:JSON.stringify({query:sql})});
   // Accounts are a username and a password, so there is no inbox to confirm.
-  await call('Username sign-in','/config/auth',{method:'PATCH',body:JSON.stringify({external_email_enabled:true,mailer_autoconfirm:true,disable_signup:false,password_min_length:8})});
+  await call('Username sign-in','/config/auth',{method:'PATCH',body:JSON.stringify({external_email_enabled:true,mailer_autoconfirm:true,disable_signup:false,password_min_length:6})});
   if(env.REVENUECAT_WEBHOOK_AUTH){ await call('Webhook password','/secrets',{method:'POST',body:JSON.stringify([{name:'REVENUECAT_WEBHOOK_AUTH',value:env.REVENUECAT_WEBHOOK_AUTH}])}); const f=new FormData(); f.append('metadata',JSON.stringify({name:'revenuecat',entrypoint_path:'index.ts',verify_jwt:false})); f.append('file',new Blob([fs.readFileSync(new URL('supabase/functions/revenuecat/index.ts',root))],{type:'application/typescript'}),'index.ts'); await call('Membership webhook','/functions/deploy?slug=revenuecat',{method:'POST',body:f}); }
   fs.writeFileSync(stamp,mark); console.log('Supabase is ready.');
 }catch(e){ console.error('Supabase setup stopped.',e.message); process.exit(quiet?0:1); }
